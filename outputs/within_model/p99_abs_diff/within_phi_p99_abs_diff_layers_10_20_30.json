@@ -1,0 +1,255 @@
+{
+  "schema_version": 3,
+  "comparison_type": "within_model",
+  "metric": "p99_abs_diff",
+  "metric_info": {
+    "display_name": "P99 absolute-value difference",
+    "definition": "abs(p99(abs(a)) - p99(abs(b)))",
+    "higher_is_more_similar": false,
+    "symmetric": true
+  },
+  "report_info": {
+    "data_origin": "model_parameters",
+    "generation_mode": "direct"
+  },
+  "model": "phi",
+  "layers": [
+    10,
+    20,
+    30
+  ],
+  "parameters": [
+    "input_layernorm",
+    "post_attention_layernorm",
+    "k_proj",
+    "v_proj"
+  ],
+  "matrices": {
+    "input_layernorm": [
+      [
+        0.0,
+        0.20712900161743164,
+        0.09755849838256836
+      ],
+      [
+        0.20712900161743164,
+        0.0,
+        0.10957050323486328
+      ],
+      [
+        0.09755849838256836,
+        0.10957050323486328,
+        0.0
+      ]
+    ],
+    "post_attention_layernorm": [
+      [
+        0.0,
+        0.2265625,
+        0.578125
+      ],
+      [
+        0.2265625,
+        0.0,
+        0.3515625
+      ],
+      [
+        0.578125,
+        0.3515625,
+        0.0
+      ]
+    ],
+    "k_proj": [
+      [
+        0.0,
+        0.02734375,
+        0.033203125
+      ],
+      [
+        0.02734375,
+        0.0,
+        0.005859375
+      ],
+      [
+        0.033203125,
+        0.005859375,
+        0.0
+      ]
+    ],
+    "v_proj": [
+      [
+        0.0,
+        0.0146484375,
+        0.029541015625
+      ],
+      [
+        0.0146484375,
+        0.0,
+        0.014892578125
+      ],
+      [
+        0.029541015625,
+        0.014892578125,
+        0.0
+      ]
+    ]
+  },
+  "summary": {
+    "input_layernorm": {
+      "closest_pair": {
+        "pair": [
+          "10",
+          "30"
+        ],
+        "value": 0.09755849838256836
+      },
+      "farthest_pair": {
+        "pair": [
+          "10",
+          "20"
+        ],
+        "value": 0.20712900161743164
+      },
+      "pairwise_values": [
+        {
+          "pair": [
+            "10",
+            "20"
+          ],
+          "value": 0.20712900161743164
+        },
+        {
+          "pair": [
+            "10",
+            "30"
+          ],
+          "value": 0.09755849838256836
+        },
+        {
+          "pair": [
+            "20",
+            "30"
+          ],
+          "value": 0.10957050323486328
+        }
+      ]
+    },
+    "post_attention_layernorm": {
+      "closest_pair": {
+        "pair": [
+          "10",
+          "20"
+        ],
+        "value": 0.2265625
+      },
+      "farthest_pair": {
+        "pair": [
+          "10",
+          "30"
+        ],
+        "value": 0.578125
+      },
+      "pairwise_values": [
+        {
+          "pair": [
+            "10",
+            "20"
+          ],
+          "value": 0.2265625
+        },
+        {
+          "pair": [
+            "10",
+            "30"
+          ],
+          "value": 0.578125
+        },
+        {
+          "pair": [
+            "20",
+            "30"
+          ],
+          "value": 0.3515625
+        }
+      ]
+    },
+    "k_proj": {
+      "closest_pair": {
+        "pair": [
+          "20",
+          "30"
+        ],
+        "value": 0.005859375
+      },
+      "farthest_pair": {
+        "pair": [
+          "10",
+          "30"
+        ],
+        "value": 0.033203125
+      },
+      "pairwise_values": [
+        {
+          "pair": [
+            "10",
+            "20"
+          ],
+          "value": 0.02734375
+        },
+        {
+          "pair": [
+            "10",
+            "30"
+          ],
+          "value": 0.033203125
+        },
+        {
+          "pair": [
+            "20",
+            "30"
+          ],
+          "value": 0.005859375
+        }
+      ]
+    },
+    "v_proj": {
+      "closest_pair": {
+        "pair": [
+          "10",
+          "20"
+        ],
+        "value": 0.0146484375
+      },
+      "farthest_pair": {
+        "pair": [
+          "10",
+          "30"
+        ],
+        "value": 0.029541015625
+      },
+      "pairwise_values": [
+        {
+          "pair": [
+            "10",
+            "20"
+          ],
+          "value": 0.0146484375
+        },
+        {
+          "pair": [
+            "10",
+            "30"
+          ],
+          "value": 0.029541015625
+        },
+        {
+          "pair": [
+            "20",
+            "30"
+          ],
+          "value": 0.014892578125
+        }
+      ]
+    }
+  }
+}
