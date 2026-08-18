@@ -1,0 +1,505 @@
+{
+  "schema_version": 5,
+  "comparison_type": "between_models",
+  "metric": "cv_diff",
+  "metric_info": {
+    "display_name": "Coefficient of variation difference",
+    "definition": "abs(CV(a) - CV(b))",
+    "higher_is_more_similar": false,
+    "symmetric": true
+  },
+  "score_info": {
+    "display_name": "Normalized similarity score",
+    "source_metric": "cv_diff",
+    "definition": "100 / (1 + max(raw, 0))",
+    "range": [
+      0.0,
+      100.0
+    ],
+    "higher_is_more_similar": true,
+    "ranking_preserved": true
+  },
+  "report_info": {
+    "data_origin": "model_parameters",
+    "generation_mode": "direct",
+    "alignment_method": "sorted_quantile",
+    "model_revisions": {
+      "solar": "1f591439b14055004d1a5d1a975608953a022fea",
+      "glm": "a24ceef6ce4f3536971efe9b778bdaa1bab18daa",
+      "phi": "43688451b462a3351d8580625ebe1931adb3986d"
+    },
+    "visualization_style": "aligned_similarity_dashboard_v3"
+  },
+  "models": [
+    "solar",
+    "glm",
+    "phi"
+  ],
+  "layers_by_model": {
+    "solar": 10,
+    "glm": 20,
+    "phi": 30
+  },
+  "parameters": [
+    "input_layernorm",
+    "post_attention_layernorm",
+    "k_proj",
+    "v_proj"
+  ],
+  "matrices": {
+    "input_layernorm": [
+      [
+        0.0,
+        0.08879426121711731,
+        0.06690292805433273
+      ],
+      [
+        0.08879426121711731,
+        0.0,
+        0.021891333162784576
+      ],
+      [
+        0.06690292805433273,
+        0.021891333162784576,
+        0.0
+      ]
+    ],
+    "post_attention_layernorm": [
+      [
+        0.0,
+        0.04390886425971985,
+        0.06100952997803688
+      ],
+      [
+        0.04390886425971985,
+        0.0,
+        0.017100665718317032
+      ],
+      [
+        0.06100952997803688,
+        0.017100665718317032,
+        0.0
+      ]
+    ],
+    "k_proj": [
+      [
+        0.0,
+        425.2374267578125,
+        2006.5548095703125
+      ],
+      [
+        425.2374267578125,
+        0.0,
+        1581.3173828125
+      ],
+      [
+        2006.5548095703125,
+        1581.3173828125,
+        0.0
+      ]
+    ],
+    "v_proj": [
+      [
+        0.0,
+        134.291259765625,
+        2983.73095703125
+      ],
+      [
+        134.291259765625,
+        0.0,
+        3118.022216796875
+      ],
+      [
+        2983.73095703125,
+        3118.022216796875,
+        0.0
+      ]
+    ]
+  },
+  "similarity_scores": {
+    "input_layernorm": [
+      [
+        100.0,
+        91.84471893310547,
+        93.729248046875
+      ],
+      [
+        91.84471893310547,
+        100.0,
+        97.85775756835938
+      ],
+      [
+        93.729248046875,
+        97.85775756835938,
+        100.0
+      ]
+    ],
+    "post_attention_layernorm": [
+      [
+        100.0,
+        95.79380798339844,
+        94.24986267089844
+      ],
+      [
+        95.79380798339844,
+        100.0,
+        98.31868743896484
+      ],
+      [
+        94.24986267089844,
+        98.31868743896484,
+        100.0
+      ]
+    ],
+    "k_proj": [
+      [
+        100.0,
+        0.23461103439331055,
+        0.04981184005737305
+      ],
+      [
+        0.23461103439331055,
+        100.0,
+        0.06319844722747803
+      ],
+      [
+        0.04981184005737305,
+        0.06319844722747803,
+        100.0
+      ]
+    ],
+    "v_proj": [
+      [
+        100.0,
+        0.7391460537910461,
+        0.033503856509923935
+      ],
+      [
+        0.7391460537910461,
+        100.0,
+        0.03206133097410202
+      ],
+      [
+        0.033503856509923935,
+        0.03206133097410202,
+        100.0
+      ]
+    ]
+  },
+  "summary": {
+    "input_layernorm": {
+      "closest_pair": {
+        "pair": [
+          "glm",
+          "phi"
+        ],
+        "value": 0.021891333162784576
+      },
+      "farthest_pair": {
+        "pair": [
+          "solar",
+          "glm"
+        ],
+        "value": 0.08879426121711731
+      },
+      "pairwise_values": [
+        {
+          "pair": [
+            "solar",
+            "glm"
+          ],
+          "value": 0.08879426121711731
+        },
+        {
+          "pair": [
+            "solar",
+            "phi"
+          ],
+          "value": 0.06690292805433273
+        },
+        {
+          "pair": [
+            "glm",
+            "phi"
+          ],
+          "value": 0.021891333162784576
+        }
+      ]
+    },
+    "post_attention_layernorm": {
+      "closest_pair": {
+        "pair": [
+          "glm",
+          "phi"
+        ],
+        "value": 0.017100665718317032
+      },
+      "farthest_pair": {
+        "pair": [
+          "solar",
+          "phi"
+        ],
+        "value": 0.06100952997803688
+      },
+      "pairwise_values": [
+        {
+          "pair": [
+            "solar",
+            "glm"
+          ],
+          "value": 0.04390886425971985
+        },
+        {
+          "pair": [
+            "solar",
+            "phi"
+          ],
+          "value": 0.06100952997803688
+        },
+        {
+          "pair": [
+            "glm",
+            "phi"
+          ],
+          "value": 0.017100665718317032
+        }
+      ]
+    },
+    "k_proj": {
+      "closest_pair": {
+        "pair": [
+          "solar",
+          "glm"
+        ],
+        "value": 425.2374267578125
+      },
+      "farthest_pair": {
+        "pair": [
+          "solar",
+          "phi"
+        ],
+        "value": 2006.5548095703125
+      },
+      "pairwise_values": [
+        {
+          "pair": [
+            "solar",
+            "glm"
+          ],
+          "value": 425.2374267578125
+        },
+        {
+          "pair": [
+            "solar",
+            "phi"
+          ],
+          "value": 2006.5548095703125
+        },
+        {
+          "pair": [
+            "glm",
+            "phi"
+          ],
+          "value": 1581.3173828125
+        }
+      ]
+    },
+    "v_proj": {
+      "closest_pair": {
+        "pair": [
+          "solar",
+          "glm"
+        ],
+        "value": 134.291259765625
+      },
+      "farthest_pair": {
+        "pair": [
+          "glm",
+          "phi"
+        ],
+        "value": 3118.022216796875
+      },
+      "pairwise_values": [
+        {
+          "pair": [
+            "solar",
+            "glm"
+          ],
+          "value": 134.291259765625
+        },
+        {
+          "pair": [
+            "solar",
+            "phi"
+          ],
+          "value": 2983.73095703125
+        },
+        {
+          "pair": [
+            "glm",
+            "phi"
+          ],
+          "value": 3118.022216796875
+        }
+      ]
+    }
+  },
+  "score_summary": {
+    "input_layernorm": {
+      "closest_pair": {
+        "pair": [
+          "glm",
+          "phi"
+        ],
+        "value": 97.85775756835938
+      },
+      "farthest_pair": {
+        "pair": [
+          "solar",
+          "glm"
+        ],
+        "value": 91.84471893310547
+      },
+      "pairwise_values": [
+        {
+          "pair": [
+            "solar",
+            "glm"
+          ],
+          "value": 91.84471893310547
+        },
+        {
+          "pair": [
+            "solar",
+            "phi"
+          ],
+          "value": 93.729248046875
+        },
+        {
+          "pair": [
+            "glm",
+            "phi"
+          ],
+          "value": 97.85775756835938
+        }
+      ]
+    },
+    "post_attention_layernorm": {
+      "closest_pair": {
+        "pair": [
+          "glm",
+          "phi"
+        ],
+        "value": 98.31868743896484
+      },
+      "farthest_pair": {
+        "pair": [
+          "solar",
+          "phi"
+        ],
+        "value": 94.24986267089844
+      },
+      "pairwise_values": [
+        {
+          "pair": [
+            "solar",
+            "glm"
+          ],
+          "value": 95.79380798339844
+        },
+        {
+          "pair": [
+            "solar",
+            "phi"
+          ],
+          "value": 94.24986267089844
+        },
+        {
+          "pair": [
+            "glm",
+            "phi"
+          ],
+          "value": 98.31868743896484
+        }
+      ]
+    },
+    "k_proj": {
+      "closest_pair": {
+        "pair": [
+          "solar",
+          "glm"
+        ],
+        "value": 0.23461103439331055
+      },
+      "farthest_pair": {
+        "pair": [
+          "solar",
+          "phi"
+        ],
+        "value": 0.04981184005737305
+      },
+      "pairwise_values": [
+        {
+          "pair": [
+            "solar",
+            "glm"
+          ],
+          "value": 0.23461103439331055
+        },
+        {
+          "pair": [
+            "solar",
+            "phi"
+          ],
+          "value": 0.04981184005737305
+        },
+        {
+          "pair": [
+            "glm",
+            "phi"
+          ],
+          "value": 0.06319844722747803
+        }
+      ]
+    },
+    "v_proj": {
+      "closest_pair": {
+        "pair": [
+          "solar",
+          "glm"
+        ],
+        "value": 0.7391460537910461
+      },
+      "farthest_pair": {
+        "pair": [
+          "glm",
+          "phi"
+        ],
+        "value": 0.03206133097410202
+      },
+      "pairwise_values": [
+        {
+          "pair": [
+            "solar",
+            "glm"
+          ],
+          "value": 0.7391460537910461
+        },
+        {
+          "pair": [
+            "solar",
+            "phi"
+          ],
+          "value": 0.033503856509923935
+        },
+        {
+          "pair": [
+            "glm",
+            "phi"
+          ],
+          "value": 0.03206133097410202
+        }
+      ]
+    }
+  }
+}

@@ -1,198 +1,299 @@
-# Solar vs GLM vs Phi 파라미터 비교
+# LLM-Model-Comparison
 
-이 프로젝트는 다음 세 언어 모델의 내부 파라미터를 여러 통계 지표로 비교합니다.
+A reproducible toolkit for comparing selected neural-network parameters across large language models and across layers within each model.
+
+The current analysis targets:
 
 - [Solar-Open-100B](https://huggingface.co/upstage/Solar-Open-100B)
 - [GLM-4.5-Air](https://huggingface.co/zai-org/GLM-4.5-Air)
 - [Phi-3.5-MoE-instruct](https://huggingface.co/microsoft/Phi-3.5-MoE-instruct)
 
-핵심 질문은 **LayerNorm 파라미터의 높은 cosine 유사도만으로 두 모델의 파생 관계를 판단할 수 있는가?**입니다.
+The project downloads only the checkpoint shards containing the requested tensors. It does not materialize the complete 40–100B models in memory.
 
-## 핵심 결론
+## Features
 
-LayerNorm 또는 RMSNorm의 weight는 보통 1에 가까운 값으로 초기화되고 학습 후에도 좁은 분포를 유지합니다. 따라서 서로 독립적인 모델에서도 일반 cosine 유사도가 매우 높게 나올 수 있습니다.
+- Cross-model comparisons at matching or mixed layer indices
+- Within-model comparisons across multiple layers
+- Seven similarity, distance, and distribution metrics
+- Raw and permutation-invariant sorted-quantile alignment modes
+- Pinned Hugging Face checkpoint revisions for reproducibility
+- Selective Safetensors loading to reduce memory and download requirements
+- PNG comparison dashboards and machine-readable JSON reports
+- Report regeneration without downloading model checkpoints again
+- A separate GPT-2 LayerNorm initialization control study
 
-이번 비교에서는 다음 결과를 확인했습니다.
+## Parameters analyzed
 
-- 서로 다른 모델의 LayerNorm weight는 일반 cosine에서 높은 유사도를 보였습니다.
-- 평균을 제거한 centered cosine과 Pearson 상관계수에서는 모델 간 유사도가 대부분 0에 가까워졌습니다.
-- 절대 차이와 분포 지표에서도 Solar가 GLM에 일관되게 더 가깝다는 패턴은 나타나지 않았습니다.
-- `k_proj`, `v_proj`에서도 파생 관계를 뒷받침하는 일관된 패턴을 찾지 못했습니다.
+The following tensors can be selected:
 
-따라서 **LayerNorm weight의 cosine 유사도 하나만으로 모델의 복제 또는 파생 관계를 주장하기는 어렵습니다.** 여러 파라미터와 거리 지표를 함께 검토해야 합니다.
-
-## 비교 대상
-
-각 모델의 10, 20, 30번 레이어에서 다음 파라미터를 비교합니다.
-
-- `input_layernorm`
-- `post_attention_layernorm`
-- `k_proj`
-- `v_proj`
-
-비교는 두 가지 방식으로 진행합니다.
-
-1. 같은 모델 내부의 서로 다른 레이어 비교
-2. 서로 다른 모델의 같은 레이어 비교
-
-## 사용 지표
-
-| 지표 | 의미 | 해석 |
+| CLI name | Tensor suffix | Description |
 | --- | --- | --- |
-| `cosine` | 벡터 방향의 유사도 | 1에 가까울수록 유사 |
-| `centered_cosine` | 평균을 제거한 cosine 유사도 | 공통 오프셋의 영향을 줄임 |
-| `pearson` | 평균 제거 후 패턴의 상관관계 | 1에 가까울수록 같은 패턴 |
-| `mean_abs_diff` | 원소별 절대 차이의 평균 | 0에 가까울수록 유사 |
-| `normalized_l2` | 두 벡터 norm의 평균으로 정규화한 대칭 L2 거리 | 0에 가까울수록 유사 |
-| `cv_diff` | 변동계수의 차이 | 분포의 상대적 산포를 비교 |
-| `p99_abs_diff` | 절대값 분포의 99퍼센타일 차이 | 큰 값과 tail 스케일을 비교 |
+| `input_layernorm` | `input_layernorm.weight` | LayerNorm before self-attention |
+| `post_attention_layernorm` | `post_attention_layernorm.weight` | LayerNorm after the attention block |
+| `k_proj` | `self_attn.k_proj.weight` | Key-projection weights |
+| `v_proj` | `self_attn.v_proj.weight` | Value-projection weights |
 
-## 주요 결과
+By default, all four parameters are analyzed at layers `10`, `20`, and `30`.
 
-### 1. 같은 모델 내부 비교
+## Metrics
 
-Solar, GLM, Phi 모두 10, 20, 30번 레이어의 LayerNorm weight 사이에서 높은 일반 cosine 유사도를 보였습니다. 즉, 같은 모델의 레이어가 서로 다르더라도 LayerNorm weight의 방향은 비슷할 수 있습니다.
+| Metric | Definition | Interpretation |
+| --- | --- | --- |
+| `cosine` | `dot(a, b) / (norm(a) * norm(b))` | Higher values indicate more similar vector directions |
+| `centered_cosine` | `cosine(a - mean(a), b - mean(b))` | Removes the common offset before comparing directions |
+| `pearson` | `mean(zscore(a) * zscore(b))` | Higher values indicate a stronger linear pattern match |
+| `mean_abs_diff` | `mean(abs(a - b))` | Lower values indicate smaller element-wise differences |
+| `normalized_l2` | `2 * norm(a - b) / (norm(a) + norm(b))` | Lower values indicate a smaller symmetric L2 distance |
+| `cv_diff` | `abs(CV(a) - CV(b))` | Lower values indicate more similar relative dispersion |
+| `p99_abs_diff` | `abs(p99(abs(a)) - p99(abs(b)))` | Lower values indicate more similar distribution tails |
 
-![Solar 내부 cosine 비교](./outputs/within_model/cosine/within_solar_cosine_layers_10_20_30.png)
+Each raw metric is also converted to a monotonic similarity score from `0` to `100`, where a higher score always means more similar. Raw values remain in the JSON reports.
 
-![GLM 내부 cosine 비교](./outputs/within_model/cosine/within_glm_cosine_layers_10_20_30.png)
+## Alignment modes
 
-![Phi 내부 cosine 비교](./outputs/within_model/cosine/within_phi_cosine_layers_10_20_30.png)
+The default alignment mode is `sorted_quantile`.
 
-### 2. 서로 다른 모델 비교
+| Mode | Behavior | Recommended use |
+| --- | --- | --- |
+| `sorted_quantile` | Flattens and sorts each selected tensor before comparison | Distribution-level, permutation-invariant comparison |
+| `raw` | Preserves the original flattened coordinate order | Comparison where exact neuron or coordinate identity is meaningful |
 
-세 모델의 같은 레이어를 비교해도 LayerNorm weight의 일반 cosine 유사도는 높게 나타났습니다.
+Sorted-quantile alignment removes arbitrary index ordering, but it also discards coordinate identity. Choose the mode according to the claim being tested.
 
-![20번 레이어 모델 간 cosine 비교](./outputs/between_models/cosine/between_models_cosine_layer_20.png)
+## Requirements
 
-그러나 이 결과만으로 모델의 파생 관계를 판단할 수는 없습니다. LayerNorm 계열 파라미터가 공통적으로 1 근처에서 시작하고 낮은 분산을 유지하기 때문에 높은 값이 발생할 수 있기 때문입니다.
+- Python 3.10 or newer
+- Internet access for the initial Hugging Face downloads
+- Enough disk space for the required checkpoint shards
+- CPU execution or an optional CUDA-compatible GPU
 
-### 3. 평균 제거 후 비교
-
-centered cosine은 각 벡터의 평균을 뺀 뒤 방향을 비교합니다. 이 방법을 적용하면 일반 cosine에서 보였던 높은 모델 간 유사도가 대부분 크게 낮아집니다.
-
-![20번 레이어 모델 간 centered cosine 비교](./outputs/between_models/centered_cosine/between_models_centered_cosine_layer_20.png)
-
-이는 일반 cosine의 높은 값이 실제 원소별 패턴보다 공통 평균과 초기화 특성의 영향을 크게 받았음을 보여줍니다. Pearson 상관계수에서도 비슷한 경향이 나타났습니다.
-
-### 4. 거리와 분포 비교
-
-`mean_abs_diff`, `p99_abs_diff`, `cv_diff`를 함께 확인했지만 Solar와 GLM만 특별히 가깝다는 일관된 결과는 나타나지 않았습니다. 일부 파라미터에서는 Phi와 GLM 또는 Solar와 Phi가 더 가깝게 측정되었습니다.
-
-기존의 방향성 있는 `rel_l2(a, b) = ||a-b|| / ||a||` 값을 대칭 행렬로 복사하던 구현은 제거했습니다. 새 `normalized_l2`는 다음 대칭 공식을 사용합니다.
-
-```text
-normalized_l2(a, b) = 2 × ||a-b|| / (||a|| + ||b||)
-```
-
-이 변경은 기존 값만으로 정확히 역산할 수 없으므로, 잘못 해석될 수 있는 이전 `rel_l2` 결과는 제거했습니다. `normalized_l2` 결과는 모델 파라미터 비교를 다시 실행할 때 생성됩니다.
-
-## GPT-2 보조 실험
-
-`run_gpt2_initialization_experiment.py`는 서로 다른 seed와 입력 데이터로 작은 GPT-2 모델을 학습하는 실험입니다.
-
-- LayerNorm weight를 모두 1로 초기화하면 독립적으로 학습한 모델 사이에서도 cosine 유사도가 매우 높게 유지됩니다.
-- LayerNorm weight를 무작위로 초기화하면 모델 사이의 cosine 유사도는 0에 가까워집니다.
-
-이 실험은 높은 LayerNorm cosine 유사도가 모델의 파생 관계보다 **공통 초기화 방식**을 반영할 수 있음을 보여줍니다.
-
-## 실행 방법
-
-필요한 Python 패키지는 다음과 같습니다.
+Install the dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-세 모델의 파라미터 비교:
+The dependency set includes PyTorch, Transformers, Accelerate, Safetensors, NumPy, and Matplotlib.
+
+## Quick start
+
+Run the complete analysis with the defaults:
 
 ```bash
-python compare_models.py
+python analyze_model_parameters.py
 ```
 
-GPT-2 보조 실험:
-
-```bash
-python run_gpt2_initialization_experiment.py
-```
-
-> [!WARNING]
-> `compare_models.py`는 매우 큰 모델을 다운로드합니다. 실행하려면 충분한 저장 공간과 시스템 메모리가 필요하며, GPU 사용 시 충분한 GPU 메모리도 필요합니다. 환경에 따라 전체 모델을 동시에 로드하지 못할 수 있습니다.
-
-메모리 사용량을 줄이기 위해 세 모델을 동시에 유지하지 않습니다. 각 모델을 하나씩 로드하고 필요한 레이어의 파라미터만 CPU에 복사한 뒤 전체 모델을 메모리에서 해제합니다.
-
-기본 설정을 변경하려면 CLI 옵션을 사용할 수 있습니다.
-
-```bash
-python compare_models.py --layers 10 20 30 --device auto --log-level INFO
-```
-
-전체 옵션:
-
-```bash
-python compare_models.py --help
-```
-
-이미 계산된 JSON 값으로 그래프와 보고서만 다시 생성할 수도 있습니다. 이 명령은 대형 언어 모델을 로드하지 않습니다.
-
-```bash
-python regenerate_reports.py --dpi 240
-```
-
-## 코드 구조
+Default configuration:
 
 ```text
-compare_models.py          # CLI 진입점과 로그 설정
-regenerate_reports.py      # 기존 JSON으로 그래프와 보고서 재생성
-run_gpt2_initialization_experiment.py
-                           # LayerNorm 초기화 보조 실험
-requirements.txt           # 실행 의존성
-model_analysis/
-├── config.py              # 모델 ID와 실행 설정
-├── logging_utils.py       # 공통 로그 설정
-├── models.py              # 모델 로드와 파라미터 접근
-├── metrics.py             # 비교 지표
-├── comparison.py          # 비교 행렬 계산
-├── reporting.py           # PNG와 JSON 저장
-├── runtime.py             # device와 dtype 처리
-└── runner.py              # 전체 분석 실행 순서
-tests/
-└── test_analysis.py       # 메트릭과 JSON 보고서 테스트
-assets/
-├── diagrams/              # 구조와 설명용 이미지
-└── reference_results/     # 추가 모델의 참고 실험 결과
+layers:       10 20 30
+mixed layers: Solar 10, GLM 20, Phi 30
+parameters:   input_layernorm post_attention_layernorm k_proj v_proj
+metrics:      cosine centered_cosine pearson mean_abs_diff normalized_l2 cv_diff p99_abs_diff
+alignment:    sorted_quantile
+device:       auto
+dtype:        float32
+output:       outputs/
 ```
 
-## 결과 파일
+The model checkpoints are pinned to explicit revisions in `parameter_analysis/analysis_settings.py`.
 
-실행 결과는 `outputs` 디렉터리에 PNG와 JSON 형식으로 저장됩니다. 실행 로그는 `outputs/logs/model_comparison.log`에 기록됩니다.
+## Usage examples
+
+Use specific layers:
+
+```bash
+python analyze_model_parameters.py --layers 5 10 15
+```
+
+Use different layers for the mixed comparison. The order is always Solar, GLM, Phi:
+
+```bash
+python analyze_model_parameters.py --mixed-layers 10 20 30
+```
+
+Run only selected metrics and parameters:
+
+```bash
+python analyze_model_parameters.py \
+  --metrics cosine centered_cosine normalized_l2 \
+  --parameters input_layernorm k_proj
+```
+
+Use raw coordinate alignment:
+
+```bash
+python analyze_model_parameters.py --alignment raw
+```
+
+Choose the execution device and calculation dtype:
+
+```bash
+python analyze_model_parameters.py --device cuda:0 --dtype float16
+python analyze_model_parameters.py --device cpu --dtype float32
+```
+
+Change the destination, image resolution, or log verbosity:
+
+```bash
+python analyze_model_parameters.py \
+  --output-dir outputs \
+  --dpi 240 \
+  --log-level DEBUG
+```
+
+Display every available option:
+
+```bash
+python analyze_model_parameters.py --help
+```
+
+## Rebuilding reports
+
+Existing JSON results can be used to regenerate PNG dashboards without downloading or loading model weights:
+
+```bash
+python rebuild_analysis_reports.py --dpi 240
+```
+
+Use separate source and destination directories when needed:
+
+```bash
+python rebuild_analysis_reports.py \
+  --source-dir outputs \
+  --output-dir rebuilt_outputs \
+  --dpi 300
+```
+
+The rebuild command accepts report schemas `3`, `4`, and `5`. Newly generated reports use schema `5`.
+
+## LayerNorm initialization control study
+
+The repository includes a small GPT-2-style control experiment that compares one-initialized and randomly initialized LayerNorm weights after training:
+
+```bash
+python run_layernorm_initialization_study.py
+```
+
+A shorter example run:
+
+```bash
+python run_layernorm_initialization_study.py \
+  --steps 50 \
+  --batch-size 8 \
+  --sequence-length 64 \
+  --device auto
+```
+
+The study writes its JSON and PNG results to `outputs/layernorm_initialization_study/` and its execution log to `outputs/logs/layernorm_initialization_study.log`.
+
+## Output structure
 
 ```text
 outputs/
-├── between_models/ # 서로 다른 모델 간 비교
-├── within_model/  # 같은 모델의 레이어 간 비교
-└── logs/          # 실행 로그
+├── cross_model_comparison/
+│   ├── cosine_similarity/
+│   │   ├── same_layer_10.json
+│   │   ├── same_layer_10.png
+│   │   ├── same_layer_20.json
+│   │   ├── same_layer_20.png
+│   │   ├── same_layer_30.json
+│   │   ├── same_layer_30.png
+│   │   ├── mixed_layers_solar_10_glm_20_phi_30.json
+│   │   └── mixed_layers_solar_10_glm_20_phi_30.png
+│   └── ...
+├── within_model_comparison/
+│   ├── cosine_similarity/
+│   │   ├── solar_layers_10_20_30.json
+│   │   ├── solar_layers_10_20_30.png
+│   │   ├── glm_layers_10_20_30.json
+│   │   ├── glm_layers_10_20_30.png
+│   │   ├── phi_layers_10_20_30.json
+│   │   └── phi_layers_10_20_30.png
+│   └── ...
+├── layernorm_initialization_study/
+│   ├── layernorm_initialization_study.json
+│   └── layernorm_initialization_study.png
+└── logs/
+    ├── parameter_analysis.log
+    ├── report_rebuild.log
+    └── layernorm_initialization_study.log
 ```
 
-각 지표는 별도 하위 디렉터리에 저장됩니다. PNG는 고해상도 시각화이며 JSON schema v3는 행렬, 메트릭 공식, 데이터 출처, 생성 방식, 가장 가까운 조합과 가장 먼 조합의 요약을 포함합니다.
+Metric directory names:
 
-파일 이름은 비교 종류, 모델, 지표와 레이어를 바로 확인할 수 있도록 구성됩니다.
+| Metric | Output directory |
+| --- | --- |
+| `cosine` | `cosine_similarity/` |
+| `centered_cosine` | `centered_cosine_similarity/` |
+| `pearson` | `pearson_correlation/` |
+| `mean_abs_diff` | `mean_absolute_difference/` |
+| `normalized_l2` | `normalized_l2_distance/` |
+| `cv_diff` | `coefficient_of_variation_difference/` |
+| `p99_abs_diff` | `p99_absolute_difference/` |
 
-- `between_models_cosine_layer_20.png`
-- `between_models_cosine_mixed_layers_solar_10_glm_20_phi_30.png`
-- `within_solar_cosine_layers_10_20_30.png`
+Execution logs are intentionally excluded from Git by `.gitignore`. JSON and PNG result files are not ignored and can be committed.
 
-## 테스트
+## JSON report contents
 
-대형 모델을 다운로드하지 않고 핵심 로직을 확인할 수 있습니다.
+Schema v5 reports include:
+
+- comparison type and selected metric
+- metric definition and direction
+- alignment method
+- pinned model revisions
+- selected models, layers, and parameters
+- raw pairwise matrices
+- normalized `0–100` similarity-score matrices
+- closest and farthest pair summaries
+- data origin and report generation mode
+
+## Example dashboards
+
+Cross-model cosine comparison at layer 20:
+
+![Cross-model cosine comparison](./outputs/cross_model_comparison/cosine_similarity/same_layer_20.png)
+
+Solar layer comparison:
+
+![Solar within-model cosine comparison](./outputs/within_model_comparison/cosine_similarity/solar_layers_10_20_30.png)
+
+## Project structure
+
+```text
+LLM-Model-Comparison/
+├── analyze_model_parameters.py
+├── rebuild_analysis_reports.py
+├── run_layernorm_initialization_study.py
+├── requirements.txt
+├── parameter_analysis/
+│   ├── analysis_settings.py
+│   ├── analysis_workflow.py
+│   ├── comparison_matrices.py
+│   ├── log_configuration.py
+│   ├── metric_definitions.py
+│   ├── parameter_extraction.py
+│   ├── report_generation.py
+│   └── runtime_options.py
+├── tests/
+│   └── test_parameter_analysis.py
+├── assets/
+└── outputs/
+```
+
+## Testing
+
+Run the unit tests:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## 해석 시 주의사항
+## Interpretation cautions
 
-- 높은 유사도는 모델의 파생 관계를 직접 증명하지 않습니다.
-- 한 가지 지표나 한 종류의 파라미터만으로 결론을 내리면 안 됩니다.
-- 모델 구조, 초기화, 학습 방식과 파라미터 분포를 함께 고려해야 합니다.
-- 이 저장소의 결과는 통계적 비교이며 모델 계보에 대한 법적·결정적 판정이 아닙니다.
+- A high cosine score alone does not establish model lineage, copying, or shared training data.
+- LayerNorm weights can naturally produce high raw cosine values because of their initialization and learned scale patterns.
+- Conclusions should be supported by multiple parameters, metrics, and layer selections.
+- `sorted_quantile` compares ordered empirical distributions, while `raw` compares coordinates directly.
+- Model architecture, tensor shape, initialization, training procedure, and checkpoint revision must be considered together.
+- These reports are technical comparisons, not legal or policy determinations.

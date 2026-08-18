@@ -1,5 +1,6 @@
 accelerate
 matplotlib
+numpy
 safetensors
 torch
 transformers
